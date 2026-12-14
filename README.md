@@ -1,2 +1,2 @@
-# buscador_erasmus
+# Buscador_erasmus
 Buscador pisos y vuelos erasmus
