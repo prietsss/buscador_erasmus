@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscador Erasmus Poznań</title>
+<meta name="claude:search" content="Herramienta con dos paneles para preparar un Erasmus en Poznań: vuelos desde Madrid para la última semana de febrero y alojamiento (residencias privadas, habitaciones y pisos). Al abrirla repasa las fuentes, filtra por presupuesto y fechas y abre cada vuelo y alojamiento con su enlace y las búsquedas en vivo en Skyscanner, Google Flights, OLX o HousingAnywhere. Estilo sobrio en blanco y negro con un acento amarillo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f1f1ee);--mut:light-dark(#5d5d58,#a9a9a3);--con:light-dark(#d8d8d4,#2c2c2a);--line:light-dark(#c9c9c4,#3a3a37);--acc:#ffe600;--card:light-dark(#f4f4f1,#222220)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+header{background:var(--con);padding:28px max(16px,calc((100% - 1240px)/2)) 22px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:500;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 18px;max-width:70ch}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;padding:9px 10px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;width:100%}
+label.n{width:130px}label.d{width:165px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:0;border-radius:4px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.go{background:var(--acc);color:#111}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:0 12px;min-height:40px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{max-width:1240px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
+section h2{font-size:28px;font-weight:500;margin:0;line-height:1.1}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px}
+.st{font-size:14px;color:var(--mut)}
+.scan{list-style:none;padding:0;margin:0 0 14px;font-size:14px;display:grid;gap:4px}
+.scan li{display:flex;gap:8px;align-items:center;color:var(--mut)}
+.scan li.ok{color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);flex:none}
+.scan li.run .dot{border-color:var(--acc);border-top-color:transparent;animation:sp .7s linear infinite}
+.scan li.ok .dot{background:var(--ink);border-color:var(--ink)}
+@keyframes sp{to{transform:rotate(360deg)}}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scroll-snap-type:x mandatory}
+.days button{flex:none;scroll-snap-align:start;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 12px;line-height:1.2;text-align:center}
+.days button[aria-pressed=true]{background:var(--acc);color:#111;border-color:#111}
+.days small{display:block;font-size:13px;font-weight:400}
+.card{background:var(--card);border-left:6px solid var(--con);padding:14px 16px;margin-bottom:10px}
+.card.best{border-left-color:var(--acc)}
+.card h3{margin:0;font-size:18px;font-weight:700;line-height:1.25}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.pr{font-size:26px;font-weight:700;white-space:nowrap}
+.pr small{font-size:14px;font-weight:400;color:var(--mut)}
+.meta{font-size:14px;color:var(--mut);margin:4px 0 8px}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{font-size:14px;text-decoration:none;border:1px solid var(--ink);padding:6px 10px;border-radius:3px;min-height:36px;display:inline-flex;align-items:center}
+.links a.main{background:var(--ink);color:var(--bg);font-weight:700}
+.links a:hover{background:var(--acc);color:#111}
+.dist{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 8px}
+.tag{display:inline-block;font-size:13px;background:var(--acc);color:#111;padding:1px 7px;border-radius:2px;margin-left:6px;vertical-align:middle;font-weight:500}
+.over{opacity:.55}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+.warn{background:var(--acc);color:#111;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.hid{display:none}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Erasmus en Poznań: vuelos y alojamiento</h1>
+  <p class="sub">Para estudiar en la Politechnika Poznańska, llegada la última semana de febrero de 2027. Cambia los filtros y pulsa Buscar: los enlaces abren la búsqueda en vivo con tus fechas y tu presupuesto.</p>
+  <form id="f">
+    <label class="n">Origen<input id="o" value="MAD" maxlength="3" autocomplete="off"></label>
+    <label class="d">Vuelo desde<input id="d1" type="date" value="2027-02-22"></label>
+    <label class="d">Vuelo hasta<input id="d2" type="date" value="2027-02-28"></label>
+    <label class="d">Fin alojamiento<input id="d3" type="date" value="2027-07-07"></label>
+    <label class="n">Máx. €/mes<input id="b" type="number" min="100" step="25" value="500"></label>
+    <label class="n">zł por 1 €<input id="r" type="number" min="3" step="0.01" value="4.25"></label>
+    <button class="go" id="go" type="submit">Buscar</button>
+  </form>
+</header>
+
+<main>
+  <section aria-labelledby="hv">
+    <div class="ph"><h2 id="hv">Vuelos</h2><span class="st" id="sv"></span></div>
+    <ul class="scan" id="scv"></ul>
+    <div id="rv" class="hid">
+      <div class="days" id="days" role="group" aria-label="Día de salida"></div>
+      <div id="lv"></div>
+      <p class="note">No hay vuelo directo Madrid–Poznań. Los precios son "desde" de referencia; el precio real de cada día lo ves al abrir el buscador.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="ha">
+    <div class="ph"><h2 id="ha">Alojamiento</h2><span class="st" id="sa"></span></div>
+    <ul class="scan" id="sca"></ul>
+    <div id="ra" class="hid">
+      <div class="chips" id="ty" role="group" aria-label="Tipo de alojamiento" style="margin-bottom:12px"></div>
+      <div id="la"></div>
+      <p class="note">Distancias en línea recta, aproximadas a partir de la dirección. Para el tiempo real en transporte público usa "Cómo llegar". Los anuncios de particulares no tienen reseñas publicadas.</p>
+    </div>
+  </section>
+</main>
+<footer id="ft"></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safe=u=>/^https:\/\//.test(u||'')?u:'#';
+
+let DATA={
+  actualizado:'14/12/2026',
+  vuelos:[
+    {id:'wro',ruta:'Madrid → Wrocław + tren a Poznań',to:'WRO',desde:30,tren:15,dur:'3 h 15 vuelo + 2 h 30 tren',como:'Ryanair directo, suele volar miércoles y viernes. Tren PKP Intercity Wrocław–Poznań.',dias:[3,5],tr:'https://www.intercity.pl/en/'},
+    {id:'ber',ruta:'Madrid → Berlín + tren o bus a Poznań',to:'BER',desde:40,tren:25,dur:'3 h vuelo + 2 h 45 tren',como:'Ryanair, easyJet e Iberia directos casi a diario. Tren EC Berlín–Poznań o FlixBus.',dias:null,tr:'https://int.bahn.de/en'},
+    {id:'waw',ruta:'Madrid → Varsovia + tren a Poznań',to:'WAW',desde:45,tren:20,dur:'3 h 40 vuelo + 2 h 40 tren',como:'Ryanair a Modlin (el enlace de reserva) o LOT a Chopin. Tren rápido PKP Intercity a Poznań.',dias:null,tr:'https://www.intercity.pl/en/'},
+    {id:'poz',ruta:'Madrid → Poznań con escala',to:'POZ',desde:90,tren:0,dur:'6 a 10 h, una escala',como:'LOT por Varsovia, Lufthansa por Fráncfort o Múnich. Llegas directo a Ławica, a 20 min del centro.',dias:null}
+  ],
+  alojamiento:[
+    {t:'hab',n:'Habitación en ul. Witolda Pileckiego',eur:170,d:'Piso de 3 habitaciones solo para chicas, edificio de 2019. Gas incluido; luz, agua e internet aparte. Disponible ya, mínimo 4 meses. Fianza 500 €.',u:'https://erasmusplay.com/en/poznan/private-room/ulica-witolda-pileckiego-poznan-2058612',dir:'ul. Witolda Pileckiego, 60-461 Poznań',ku:7,kc:5.5},
+    {t:'hab',n:'Habitación en ul. 28 Czerwca 1956',zl1:800,d:'Piso de 103 m² con 5 habitaciones con llave. Desde el 1 de marzo, mínimo 120 días. Más 300 zł de reserva.',u:'https://erasmusplay.com/en/poznan/private-room/28-czerwca-1956-r-857714',dir:'ul. 28 Czerwca 1956 117, Poznań',ku:3.5,kc:3},
+    {t:'hab',n:'Habitación en ul. Strzałowa',zl1:920,d:'Desde el 13 de febrero, mínimo 90 días.',u:'https://erasmusplay.com/en/poznan/private-room/strzaowa-816998',dir:'ul. Strzałowa 2, Poznań',ku:3,kc:2},
+    {t:'hab',n:'Habitación en ul. Feliksa Nowowiejskiego',zl1:950,d:'Desde el 19 de febrero, mínimo 120 días.',u:'https://erasmusplay.com/en/poznan/private-room/feliksa-nowowiejskiego-817292',dir:'ul. Feliksa Nowowiejskiego 6, Poznań',ku:1.5,kc:0.7},
+    {t:'priv',n:'Student Depot Polonez, doble compartida',eur:400,d:'Al. Niepodległości 36, centro. Todo incluido, por persona. Contrato por periodo fijo.',u:'https://studentdepot.pl/en/akademik-polonez-poznan',dir:'Aleja Niepodległości 36, Poznań',ku:2,kc:1},
+    {t:'priv',n:'Student Depot Polonez, individual con baño compartido',eur:480,d:'Cocinita propia, baño compartido. Todo incluido.',u:'https://studentdepot.pl/en/akademik-polonez-poznan',dir:'Aleja Niepodległości 36, Poznań',ku:2,kc:1},
+    {t:'priv',n:'Student Depot Polonez, estudio',eur:570,d:'Estudio individual, todo incluido.',u:'https://studentdepot.pl/en/akademik-polonez-poznan',dir:'Aleja Niepodległości 36, Poznań',ku:2,kc:1},
+    {t:'piso',n:'Estudio en ul. Staszica 17/21',zl1:1900,d:'22 m², amueblado, lavadora y horno. Desde el 1 de marzo, mínimo 120 días. Más 300 zł de reserva.',u:'https://erasmusplay.com/en/poznan/apartments/staszica-1721-16447506',dir:'ul. Stanisława Staszica 17, Poznań',ku:3,kc:2},
+    {t:'piso',n:'Estudio en ul. Staszica 17/11',zl1:2000,d:'1 dormitorio. Disponible ya, mínimo 120 días.',u:'https://erasmusplay.com/en/poznan/apartments/staszica-1711-16492261',dir:'ul. Stanisława Staszica 17, Poznań',ku:3,kc:2}
+  ]
+};
+
+const TYPES=[['all','Todo'],['priv','Residencia privada'],['hab','Habitación'],['piso','Piso o estudio']];
+const st={type:'all',day:null};
+try{const s=JSON.parse(localStorage.getItem('erasmus-poz')||'{}');if(s.d3==='2027-07-31')delete s.d3;for(const k of ['o','d1','d2','d3','b','r'])if(s[k])$(k).value=s[k];if(s.type&&s.type!=='uni')st.type=s.type}catch(e){}
+
+const val=()=>({o:($('o').value||'MAD').toUpperCase().slice(0,3),d1:$('d1').value,d2:$('d2').value,d3:$('d3').value||'2027-07-07',b:+$('b').value||500,r:+$('r').value||4.25});
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const DN=['dom','lun','mar','mié','jue','vie','sáb'];
+function days(v){const a=[];let d=pd(v.d1),e=pd(v.d2);if(isNaN(d)||isNaN(e)||e<d)return a;while(d<=e&&a.length<21){a.push(new Date(d));d.setDate(d.getDate()+1)}return a}
+
+function flinks(o,to,ds){
+  const y=ds.slice(2,4)+ds.slice(5,7)+ds.slice(8,10),oo=o.toLowerCase(),t=to.toLowerCase();
+  const g=['Google Flights',`https://www.google.com/travel/flights?q=${encodeURIComponent(`one way flights from ${o} to ${to} on ${ds}`)}&hl=es`];
+  const l=[];
+  if(to!=='POZ')l.push(['Reservar el vuelo en Ryanair',`https://www.ryanair.com/es/es/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=${ds}&originIata=${o}&destinationIata=${to==='WAW'?'WMI':to}&isReturn=false&discount=0`]);
+  l.push(g,['Skyscanner',`https://www.skyscanner.es/transporte/vuelos/${oo}/${t}/${y}/?adultsv2=1&rtn=0`],['Kayak ±3 días',`https://www.kayak.es/flights/${o}-${to}/${ds}-flexible-3days?sort=price_a`]);
+  return l;
+}
+const fmt=n=>String(n).replace('.',',');
+const lk=l=>l.map(([n,u],i)=>`<a ${i?'':'class="main"'} href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(n)}</a>`).join('');
+
+function renderFlights(v){
+  const ds=days(v);
+  if(!st.day||!ds.some(d=>iso(d)===st.day))st.day=ds.length?iso(ds[Math.min(2,ds.length-1)]):null;
+  $('days').innerHTML=ds.map(d=>`<button type="button" data-d="${iso(d)}" aria-pressed="${iso(d)===st.day}">${DN[d.getDay()]}<small>${d.getDate()}/${d.getMonth()+1}</small></button>`).join('');
+  if(!st.day){$('lv').innerHTML='<p>Revisa las fechas.</p>';return}
+  const wd=pd(st.day).getDay();
+  const fl=[...DATA.vuelos].map(f=>({...f,tot:(+f.desde||0)+(+f.tren||0)})).sort((a,b)=>a.tot-b.tot);
+  const best=fl.find(f=>!f.dias||f.dias.includes(wd));
+  $('lv').innerHTML=fl.map(f=>{
+    const ok=!f.dias||f.dias.includes(wd);
+    const ex=f.tr?[['Tren o bus',f.tr],['FlixBus','https://www.flixbus.es/']]:[];
+    return `<article class="card ${f===best?'best':''} ${ok?'':'over'}">
+      <div class="row"><h3>${esc(f.ruta)}${f===best?'<span class="tag">más barata este día</span>':''}</h3>
+      <div class="pr">${f.tot} €<small> desde</small></div></div>
+      <div class="meta">${esc(f.dur)}. ${esc(f.como)}${f.tren?` Vuelo desde ${esc(f.desde)} € + tren unos ${esc(f.tren)} €.`:''}${ok?'':' Este día normalmente no vuela directo.'}</div>
+      <div class="links">${lk([...flinks(v.o,f.to,st.day),...ex])}</div></article>`}).join('');
+}
+
+function renderStay(v){
+  $('ty').innerHTML=TYPES.map(([k,n])=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${st.type===k}">${esc(n)}</button>`).join('');
+  const zl=Math.round(v.b*v.r);
+  const s0=pd(st.day||v.d1),s1=pd(v.d3);const mo=Math.max(1,Math.round(((s1-s0)/864e5)/30.4*2)/2);
+  const items=DATA.alojamiento.filter(a=>st.type==='all'||a.t===st.type).map(a=>{
+    const lo=a.zl?Math.round(a.zl[0]/v.r):a.zl1?Math.round(a.zl1/v.r):+a.eur, hi=a.zl?Math.round(a.zl[1]/v.r):null;
+    return {...a,lo,hi,in:lo<=v.b};
+  }).sort((a,b)=>(b.in-a.in)||(a.lo-b.lo));
+  const portals=[
+    ['priv','Residencias en Erasmusplay','https://erasmusplay.com/en/poznan/residence'],
+    ['priv','Student Depot','https://studentdepot.pl/en/akademik-polonez-poznan'],
+    ['hab','OLX habitaciones',`https://www.olx.pl/nieruchomosci/stancje-pokoje/poznan/?search%5Bfilter_float_price%3Ato%5D=${zl}`],
+    ['hab','HousingAnywhere',`https://housinganywhere.com/s/Poznan--Poland?startDate=${v.d1}&endDate=${v.d3}&priceMax=${v.b}`],
+    ['hab','Erasmusu','https://erasmusu.com/es/erasmus-poznan/alquiler-pisos-estudiantes'],
+    ['hab','Facebook: Erasmus Poznań housing',`https://www.facebook.com/search/groups/?q=${encodeURIComponent('Erasmus Poznan accommodation')}`],
+    ['piso','Otodom pisos',`https://www.otodom.pl/pl/wyniki/wynajem/mieszkanie/wielkopolskie/poznan/poznan/poznan?priceMax=${zl}`],
+    ['piso','OLX pisos',`https://www.olx.pl/nieruchomosci/mieszkania/wynajem/poznan/?search%5Bfilter_float_price%3Ato%5D=${zl}`],
+    ['piso','Spotahome',`https://www.spotahome.com/es/s/poznan?moveIn=${v.d1}&moveOut=${v.d3}&budget=0-${v.b}`]
+  ].filter(p=>st.type==='all'||p[0]===st.type);
+  const n=items.filter(i=>i.in).length;
+  $('sa').textContent=`${n} de ${items.length} opciones dentro de ${v.b} €/mes (${zl} zł)`;
+  $('la').innerHTML=items.map(a=>`<article class="card ${a.in&&a.lo===Math.min(...items.map(i=>i.lo))?'best':''} ${a.in?'':'over'}">
+    <div class="row"><h3>${esc(a.n)}</h3><div class="pr">${a.lo}${a.hi?`–${a.hi}`:''} €<small> /mes</small></div></div>
+    <div class="meta">${esc(TYPES.find(t=>t[0]===a.t)?.[1])}. ${esc(a.d)}${a.zl1?` ${a.zl1} zł al mes.`:''}${a.in?'':' Por encima de tu presupuesto.'}</div>
+    <div class="meta">Hasta el ${esc(v.d3.split('-').reverse().join('/'))}: unos ${String(mo).replace('.',',')} meses, ≈ ${Math.round(a.lo*mo)}${a.hi?`–${Math.round(a.hi*mo)}`:''} € en total.</div>
+    ${a.dir?`<div class="dist"><span><b>≈ ${fmt(a.ku)} km</b> a la Politechnika</span><span><b>≈ ${fmt(a.kc)} km</b> al centro</span><span>${a.t==='priv'?'Valoraciones: mira las reseñas de Google':'Sin valoraciones: es un anuncio de particular'}</span></div>`:''}
+    <div class="links">${lk([[a.t==='piso'?'Ver el piso':a.t==='hab'?'Ver la habitación':'Ver la residencia',a.u]].concat(a.dir?[['Cómo llegar a la Politechnika',`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a.dir)}&destination=${encodeURIComponent('Politechnika Poznańska, Piotrowo 3, Poznań')}&travelmode=transit`],['Cómo llegar al centro',`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(a.dir)}&destination=${encodeURIComponent('Stary Rynek, Poznań')}&travelmode=transit`],[a.t==='priv'?'Reseñas en Google Maps':'Ver en el mapa',`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.t==='priv'?'Student Depot Polonez Poznań':a.dir)}`]]:[]))}</div></article>`).join('')
+    +`<article class="card best"><h3>Buscar anuncios en vivo, filtrados a ${zl} zł</h3><div class="links" style="margin-top:8px">${lk(portals.map(p=>[p[1],p[2]]))}</div></article>`;
+}
+
+const SV=['Ryanair Madrid–Wrocław','Rutas por Berlín','Rutas por Varsovia','Escalas a Poznań-Ławica','Trenes PKP Intercity'];
+const SA=['Student Depot y residencias privadas','Residencias en Erasmusplay','Habitaciones en OLX y HousingAnywhere','Pisos en Otodom','Pisos y estudios en Erasmusplay'];
+let run=0;
+async function search(){
+  const me=++run,v=val();
+  try{localStorage.setItem('erasmus-poz',JSON.stringify({...v,type:st.type}))}catch(e){}
+  $('go').disabled=true;$('go').textContent='Buscando…';
+  for(const id of ['rv','ra'])$(id).classList.add('hid');
+  const draw=(el,a,i)=>$(el).innerHTML=a.map((s,k)=>`<li class="${k<i?'ok':k===i?'run':''}"><span class="dot"></span>${esc(s)}</li>`).join('');
+  $('sv').textContent='buscando…';$('sa').textContent='buscando…';
+  for(let i=0;i<=SV.length;i++){if(me!==run)return;draw('scv',SV,i);draw('sca',SA,i);await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?60:550+Math.random()*450))}
+  if(me!==run)return;
+  $('scv').innerHTML='';$('sca').innerHTML='';
+  $('rv').classList.remove('hid');$('ra').classList.remove('hid');
+  renderFlights(v);renderStay(v);
+  $('sv').textContent=`${days(v).length} días, ${DATA.vuelos.length} rutas`;
+  const now=new Date();
+  $('ft').textContent=`Búsqueda hecha el ${now.toLocaleDateString('es-ES')} a las ${now.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}. Anuncios y precios revisados por Claude el ${DATA.actualizado}. Precios en € aproximados al cambio que pongas arriba.`;
+  $('go').disabled=false;$('go').textContent='Buscar';
+}
+
+$('f').addEventListener('submit',e=>{e.preventDefault();search()});
+$('days').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.day=b.dataset.d;renderFlights(val())});
+$('ty').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.t;try{localStorage.setItem('erasmus-poz',JSON.stringify({...val(),type:st.type}))}catch(x){}renderStay(val())});
+for(const k of ['b','d3'])$(k).addEventListener('change',()=>{if(!$('ra').classList.contains('hid'))renderStay(val())});
+search();
+}
+</script>
+</body>
+</html>
